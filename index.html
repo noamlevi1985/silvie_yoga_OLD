@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>איינגר יוגה עם סילבי</title>
+    <!-- גופני Heebo ו-Assistant לעברית נקייה וקריאה -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700;800&family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Supabase JS v2 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Assistant', 'Heebo', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FAF8F5',
+                        sage: {
+                            50: '#F2F6F4',
+                            100: '#E1ECE7',
+                            200: '#C4D9D0',
+                            500: '#5C8272',
+                            600: '#4A6B5D',
+                            700: '#395449',
+                        },
+                        terracotta: {
+                            50: '#FCF6F0',
+                            100: '#F7E7D5',
+                            200: '#ECCDA8',
+                            500: '#C98A4B',
+                            600: '#B07438',
+                        },
+                        charcoal: '#2C3531',
+                        sand: '#E6E1D8'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF8F5;
+            color: #2C3531;
+            -webkit-tap-highlight-color: transparent;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .animate-slide-up { animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .animate-fade-in { animation: fadeIn 0.2s ease-out forwards; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center pb-24">
+
+    <!-- אזור הודעות צפות (Toasts) -->
+    <div id="toastContainer" class="fixed top-4 left-4 right-4 z-50 pointer-events-none flex flex-col items-center gap-2"></div>
+
+    <!-- מעטפת ראשית מותאמת למובייל -->
+    <div class="w-full max-w-lg px-3 sm:px-4 pt-3 flex-1 space-y-4">
+
+        <!-- כותרת ראשית, לוגו, חיווי חיבור וכניסת מנהלת -->
+        <header class="bg-white rounded-3xl p-3.5 sm:p-4 shadow-sm border border-sand flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <!-- לוגו SVG של הסטודיו -->
+                <svg class="w-14 h-14 shrink-0" viewBox="0 0 120 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="איינגר יוגה עם סילבי">
+                    <rect x="2" y="2" width="116" height="106" rx="26" fill="#F2F6F4" stroke="#C4D9D0" stroke-width="1.5"/>
+                    <circle cx="75" cy="24" r="4.5" fill="#C98A4B" stroke="#2C3531" stroke-width="1.4"/>
+                    <path d="M78 18C84 17 90 20 91 26C88 27 84 28 80 30C78 27 76 22 78 18Z" fill="#C98A4B" stroke="#2C3531" stroke-width="1.4"/>
+                    <path d="M90 22C94 23 95 27 94 31C93 34 89 35 85 34L81 37L79 31" fill="#FDE6D2" stroke="#2C3531" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M80 36L71 48C67 54 64 60 63 66L77 68C80 59 83 50 85 41L80 36Z" fill="#FFFFFF" stroke="#2C3531" stroke-width="1.5" stroke-linejoin="round"/>
+                    <path d="M83 42L88 66L90 83L95 83L92 65L87 41" fill="#FDE6D2" stroke="#2C3531" stroke-width="1.4" stroke-linejoin="round"/>
+                    <path d="M63 66C57 68 53 73 52 79L68 81C73 78 76 73 77 68L63 66Z" fill="#4A6B5D" stroke="#2C3531" stroke-width="1.5" stroke-linejoin="round"/>
+                    <path d="M52 77L24 80L16 83L25 83L60 81" fill="#FDE6D2" stroke="#2C3531" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                    <line x1="12" y1="84" x2="108" y2="84" stroke="#2C3531" stroke-width="2.4" stroke-linecap="round"/>
+                </svg>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold text-charcoal leading-tight">איינגר יוגה</h1>
+                    <p class="text-xs sm:text-sm font-bold text-sage-600">עם סילבי</p>
+                    <div id="connectionBadge" class="inline-flex items-center gap-1 text-[10px] font-bold text-slate-500 mt-0.5">
+                        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                        <span>מתחבר לענן...</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col items-end gap-1.5">
+                <button id="btnAdminToggle" onclick="handleAdminToggle()" class="bg-cream hover:bg-terracotta-50 border border-sand text-charcoal font-bold text-xs px-3 py-2 rounded-2xl transition flex items-center gap-1.5 shadow-2xs">
+                    <span>🔑</span>
+                    <span id="btnAdminToggleText">כניסת ניהול (סילבי)</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- סרגל זיהוי מהיר לתלמיד (מוצג במצב תלמידים בלבד) -->
+        <section id="studentIdentityBar" class="bg-white rounded-3xl p-3.5 shadow-sm border border-sand space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-sage-700">🧘 זיהוי מהיר לרישום / ביטול:</span>
+                <button id="btnChangeStudent" onclick="clearCurrentStudent()" class="hidden text-[11px] font-bold text-terracotta-600 underline">החלף תלמיד/ה</button>
+            </div>
+            <div id="studentIdentityContent"></div>
+        </section>
+
+        <!-- באנר שריון זמני מרשימת המתנה (מוצג כשלתלמיד המזוהה יש מקום שמור לאישור) -->
+        <div id="pendingOfferBanner" class="hidden bg-gradient-to-l from-sage-700 to-sage-600 text-white rounded-3xl p-4 shadow-md border border-sage-500 space-y-2.5 animate-fade-in"></div>
+
+        <!-- תפריט 4 טאבים למנהלת (מוצג במצב ניהול בלבד) -->
+        <nav id="adminNav" class="hidden bg-white p-1.5 rounded-2xl shadow-sm border border-sand grid grid-cols-4 gap-1">
+            <button onclick="switchAdminTab('calendar')" id="tabCalendar" class="py-2.5 px-1 rounded-xl text-[11px] sm:text-xs font-bold transition bg-sage-600 text-white">📅 יומן</button>
+            <button onclick="switchAdminTab('students')" id="tabStudents" class="py-2.5 px-1 rounded-xl text-[11px] sm:text-xs font-bold transition text-slate-600 hover:bg-cream">👥 תלמידים</button>
+            <button onclick="switchAdminTab('transfers')" id="tabTransfers" class="py-2.5 px-1 rounded-xl text-[11px] sm:text-xs font-bold transition text-slate-600 hover:bg-cream">🏦 בנק ולוג</button>
+            <button onclick="switchAdminTab('settings')" id="tabSettings" class="py-2.5 px-1 rounded-xl text-[11px] sm:text-xs font-bold transition text-slate-600 hover:bg-cream">⚙️ הגדרות</button>
+        </nav>
+
+        <!-- ========================================================================= -->
+        <!-- תצוגה 1: לוח שנה חודשי/שבועי + פאנל שיעורי היום (תלמידים + סילבי)         -->
+        <!-- ========================================================================= -->
+        <section id="sectionCalendar" class="space-y-4 animate-fade-in">
+
+            <!-- כפתורי הוספה מהירים לסילבי מעל הלוח -->
+            <div id="adminCalendarActions" class="hidden grid grid-cols-2 gap-2">
+                <button onclick="openOneOffClassModal()" class="bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs py-2.5 px-3 rounded-2xl shadow-xs transition">
+                    ➕ הוסף שיעור מחוץ למערכת
+                </button>
+                <button onclick="openEventRangeModal()" class="bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold text-xs py-2.5 px-3 rounded-2xl shadow-xs transition">
+                    ✈️ אירוע / חופשה בטווח
+                </button>
+            </div>
+
+            <!-- כרטיס לוח השנה -->
+            <div class="bg-white rounded-3xl p-3.5 sm:p-4 shadow-sm border border-sand space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="navigateCalendar(-1)" class="w-8 h-8 rounded-xl bg-cream hover:bg-sage-50 border border-sand flex items-center justify-center font-bold text-sm">→</button>
+                        <div class="px-1.5 text-center min-w-[120px]">
+                            <div id="calTitle" class="font-extrabold text-base text-charcoal"></div>
+                            <div id="calSubTitle" class="text-[11px] text-sage-600 font-semibold">לוח עברי וחגים</div>
+                        </div>
+                        <button onclick="navigateCalendar(1)" class="w-8 h-8 rounded-xl bg-cream hover:bg-sage-50 border border-sand flex items-center justify-center font-bold text-sm">←</button>
+                    </div>
+                    <div class="flex bg-cream p-1 rounded-xl border border-sand text-xs font-bold">
+                        <button id="btnViewMonth" onclick="setCalView('month')" class="px-2.5 py-1 rounded-lg bg-charcoal text-white transition">חודשי</button>
+                        <button id="btnViewWeek" onclick="setCalView('week')" class="px-2.5 py-1 rounded-lg text-slate-600 transition">שבועי</button>
+                    </div>
+                </div>
+
+                <!-- ימי השבוע -->
+                <div class="grid grid-cols-7 text-center text-[11px] font-bold text-slate-400 border-b border-sand pb-1.5">
+                    <div>א׳</div><div>ב׳</div><div>ג׳</div><div>ד׳</div><div>ה׳</div><div>ו׳</div><div>ש׳</div>
+                </div>
+
+                <!-- רשת הימים -->
+                <div id="calendarGrid" class="grid grid-cols-7 gap-1 sm:gap-1.5"></div>
+
+                <!-- מקרא -->
+                <div class="flex flex-wrap items-center justify-center gap-3 pt-2 border-t border-sand/70 text-[11px] text-slate-600">
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sage-500 inline-block"></span> מקום פנוי</span>
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-terracotta-500 inline-block"></span> מלא (המתנה)</span>
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-400 inline-block"></span> מבוטל / חופשה</span>
+                    <span class="flex items-center gap-1"><span class="text-amber-600 font-bold">🕯️</span> חג / מועד</span>
+                </div>
+            </div>
+
+            <!-- פאנל היום הנבחר -->
+            <div id="selectedDayPanel" class="bg-white rounded-3xl p-4 shadow-sm border border-sand space-y-3"></div>
+        </section>
+
+        <!-- ========================================================================= -->
+        <!-- תצוגה 2 (סילבי): תלמידים ותשלומים                                         -->
+        <!-- ========================================================================= -->
+        <section id="sectionStudents" class="hidden space-y-4 animate-fade-in">
+            <div class="grid grid-cols-3 gap-2">
+                <div class="bg-white p-3 rounded-2xl border border-sand text-center shadow-2xs">
+                    <div class="text-[11px] text-slate-500">שילמו החודש</div>
+                    <div id="statPaid" class="text-xl font-extrabold text-sage-600 mt-0.5">0</div>
+                </div>
+                <div class="bg-white p-3 rounded-2xl border border-sand text-center shadow-2xs">
+                    <div class="text-[11px] text-slate-500">לא שילמו</div>
+                    <div id="statUnpaid" class="text-xl font-extrabold text-red-600 mt-0.5">0</div>
+                </div>
+                <div class="bg-white p-3 rounded-2xl border border-sand text-center shadow-2xs">
+                    <div class="text-[11px] text-slate-500">חריגות פעילות</div>
+                    <div id="statExceptions" class="text-xl font-extrabold text-terracotta-600 mt-0.5">0</div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <input type="text" id="studentSearchInput" oninput="renderStudentsTab()" placeholder="חיפוש לפי שם או טלפון..." class="flex-1 bg-white border border-sand rounded-xl py-2.5 px-3.5 text-sm focus:outline-none focus:border-sage-600">
+                <button onclick="openStudentModal()" class="bg-charcoal hover:bg-slate-800 text-white font-bold text-xs sm:text-sm py-2.5 px-4 rounded-xl whitespace-nowrap transition">
+                    + תלמיד חדש
+                </button>
+            </div>
+
+            <!-- סינון מהיר -->
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                <button onclick="setStudentFilter('all')" id="fltAll" class="px-3 py-1.5 rounded-full text-xs font-bold bg-charcoal text-white shrink-0">הכל</button>
+                <button onclick="setStudentFilter('unpaid')" id="fltUnpaid" class="px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-sand text-slate-700 shrink-0">🔴 לא הוסדר תשלום</button>
+                <button onclick="setStudentFilter('exceptions')" id="fltExceptions" class="px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-sand text-slate-700 shrink-0">⚠️ חריגות</button>
+                <button onclick="setStudentFilter('expired')" id="fltExpired" class="px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-sand text-slate-700 shrink-0">⏳ כרטיסייה לא בתוקף</button>
+            </div>
+
+            <div id="studentsList" class="space-y-3"></div>
+        </section>
+
+        <!-- ========================================================================= -->
+        <!-- תצוגה 3 (סילבי): העברות בנקאיות ממתינות ולוג פעולות                       -->
+        <!-- ========================================================================= -->
+        <section id="sectionTransfers" class="hidden space-y-4 animate-fade-in">
+            <div class="bg-white rounded-3xl p-4 border border-sand shadow-sm space-y-3">
+                <h3 class="font-extrabold text-sm text-charcoal flex items-center gap-2">
+                    <span>🏦</span>
+                    <span>העברות בנקאיות ממתינות לשיוך</span>
+                </h3>
+                <div id="pendingTransfersList" class="space-y-2.5"></div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-4 border border-sand shadow-sm space-y-3">
+                <h3 class="font-extrabold text-sm text-charcoal flex items-center gap-2">
+                    <span>📋</span>
+                    <span>לוג פעולות והתראות אחרונות</span>
+                </h3>
+                <div id="activityLogsList" class="space-y-2 max-h-[55vh] overflow-y-auto"></div>
+            </div>
+        </section>
+
+        <!-- ========================================================================= -->
+        <!-- תצוגה 4 (סילבי): הגדרות הסטודיו וחיבורים (SUMIT / Green API)              -->
+        <!-- ========================================================================= -->
+        <section id="sectionSettings" class="hidden space-y-4 animate-fade-in">
+            <div class="bg-white rounded-3xl p-4 border border-sand shadow-sm space-y-4 text-sm">
+                <h3 class="font-extrabold text-base text-charcoal border-b border-sand pb-2">⚙️ הגדרות סטודיו וחיבורים</h3>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-xs text-slate-600 mb-1">קוד ניהול (PIN)</label>
+                        <input type="text" id="setAdminPin" class="w-full border border-sand rounded-xl p-2.5 bg-cream">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-xs text-slate-600 mb-1">מכסת ברירת מחדל</label>
+                        <input type="number" id="setMaxCap" min="1" max="30" class="w-full border border-sand rounded-xl p-2.5 bg-cream">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-xs text-slate-600 mb-1">טלפון סילבי (להתראות וואטסאפ)</label>
+                    <input type="tel" id="setSilviPhone" class="w-full border border-sand rounded-xl p-2.5 bg-cream">
+                </div>
+
+                <label class="flex items-start gap-2.5 bg-terracotta-50 border border-terracotta-200 p-3 rounded-2xl cursor-pointer">
+                    <input type="checkbox" id="setLateCancelEnforce" class="w-4 h-4 mt-0.5 accent-sage-600">
+                    <span class="text-xs font-bold text-charcoal leading-relaxed">
+                        אכיפת ביטול מאוחר (פחות משעתיים): כשכבוי, התלמיד מזוכה בהשלמה ומקבל תזכורת חינוכית בלבד. כשדלוק, לא ניתן זיכוי.
+                    </span>
+                </label>
+
+                <div class="pt-2 border-t border-sand space-y-2.5">
+                    <div class="font-extrabold text-xs text-sage-700">💳 חיבור SUMIT / Upay</div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Company ID</label>
+                            <input type="text" id="setSumitCompanyId" class="w-full border border-sand rounded-xl p-2 bg-cream text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">API Key</label>
+                            <input type="password" id="setSumitApiKey" class="w-full border border-sand rounded-xl p-2 bg-cream text-xs">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-2 border-t border-sand space-y-2.5">
+                    <div class="font-extrabold text-xs text-emerald-700">📲 חיבור WhatsApp (Green API)</div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">IdInstance</label>
+                            <input type="text" id="setGreenInstance" class="w-full border border-sand rounded-xl p-2 bg-cream text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">ApiTokenInstance</label>
+                            <input type="password" id="setGreenToken" class="w-full border border-sand rounded-xl p-2 bg-cream text-xs">
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="saveSettings()" class="w-full bg-sage-600 hover:bg-sage-700 text-white font-extrabold py-3 rounded-2xl shadow transition">
+                    💾 שמור הגדרות בענן
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- מודאלים (Modals) - ללא alert() או confirm()                               -->
+    <!-- ========================================================================= -->
+
+    <!-- מודאל קוד כניסה לסילבי (PIN) -->
+    <div id="pinModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-2xl space-y-4 animate-fade-in">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-base text-charcoal">🔑 כניסת ניהול (סילבי)</h3>
+                <button onclick="closeModal('pinModal')" class="text-slate-400 hover:text-charcoal font-bold">✕</button>
+            </div>
+            <input type="password" id="pinInput" inputmode="numeric" placeholder="הזיני קוד PIN (ברירת מחדל: 1234)" class="w-full border border-sand rounded-xl p-3 text-center text-lg tracking-widest font-bold bg-cream focus:outline-none focus:border-sage-600">
+            <button onclick="submitAdminPin()" class="w-full bg-sage-600 hover:bg-sage-700 text-white font-bold py-3 rounded-xl transition">כניסה</button>
+        </div>
+    </div>
+
+    <!-- מודאל כללי להודעות ידידותיות (חריגה / ביטול מאוחר) -->
+    <div id="noticeModal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4 text-center animate-fade-in">
+            <div id="noticeIcon" class="text-4xl">🌿</div>
+            <h3 id="noticeTitle" class="font-extrabold text-lg text-charcoal"></h3>
+            <p id="noticeText" class="text-sm text-slate-600 leading-relaxed whitespace-pre-line"></p>
+            <button onclick="closeModal('noticeModal')" class="w-full bg-sage-600 hover:bg-sage-700 text-white font-bold py-3 rounded-xl transition">הבנתי, תודה</button>
+        </div>
+    </div>
+
+    <!-- מודאל פרטי שיעור לתלמיד -->
+    <div id="studentClassModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl animate-slide-up">
+            <div class="p-4 border-b border-sand flex items-center justify-between bg-cream">
+                <div>
+                    <span id="stModalSub" class="text-xs font-bold text-sage-700 bg-sage-100 px-2.5 py-0.5 rounded-full"></span>
+                    <h2 id="stModalTitle" class="text-lg font-extrabold text-charcoal mt-1"></h2>
+                </div>
+                <button onclick="closeModal('studentClassModal')" class="w-9 h-9 rounded-full bg-white border border-sand flex items-center justify-center text-slate-500 font-bold">✕</button>
+            </div>
+            <div id="stModalBody" class="p-4 overflow-y-auto space-y-4 flex-1"></div>
+        </div>
+    </div>
+
+    <!-- מודאל ניהול שיעור לסילבי -->
+    <div id="adminClassModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl animate-slide-up">
+            <div class="p-4 border-b border-sand flex items-center justify-between bg-cream">
+                <div>
+                    <span id="adModalSub" class="text-xs font-bold text-sage-700 bg-sage-100 px-2.5 py-0.5 rounded-full"></span>
+                    <h2 id="adModalTitle" class="text-lg font-extrabold text-charcoal mt-1"></h2>
+                </div>
+                <button onclick="closeModal('adminClassModal')" class="w-9 h-9 rounded-full bg-white border border-sand flex items-center justify-center text-slate-500 font-bold">✕</button>
+            </div>
+            <div id="adModalBody" class="p-4 overflow-y-auto space-y-4 flex-1"></div>
+        </div>
+    </div>
+
+    <!-- מודאל הוספת שיעור מחוץ למערכת -->
+    <div id="oneOffClassModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-slide-up space-y-3 text-sm">
+            <div class="flex items-center justify-between border-b border-sand pb-2">
+                <h3 class="font-extrabold text-base text-charcoal">➕ הוספת שיעור מחוץ למערכת</h3>
+                <button onclick="closeModal('oneOffClassModal')" class="text-slate-400 font-bold">✕</button>
+            </div>
+            <div>
+                <label class="block font-bold text-xs text-slate-600 mb-1">תאריך</label>
+                <input type="date" id="ooDate" class="w-full border border-sand rounded-xl p-2.5 bg-cream">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block font-bold text-xs text-slate-600 mb-1">שעת התחלה</label>
+                    <input type="time" id="ooStart" value="10:00" class="w-full border border-sand rounded-xl p-2.5 bg-cream">
+                </div>
+                <div>
+                    <label class="block font-bold text-xs text-slate-600 mb-1">שעת סיום</label>
+                    <input type="time" id="ooEnd" value="11:30" class="w-full border border-sand rounded-xl p-2.5 bg-cream">
+                </div>
+            </div>
+            <div>
+                <label class="block font-bold text-xs text-slate-600 mb-1">שם השיעור / סדנה</label>
+                <input type="text" id="ooTitle" placeholder="למשל: סדנת שבת / שיעור השלמה מרוכז" class="w-full border border-sand rounded-xl p-2.5 bg-cream">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block font-bold text-xs text-slate-600 mb-1">מכסת משתתפים</label>
+                    <input type="number" id="ooCap" value="13" min="1" max="30" class="w-full border border-sand rounded-xl p-2.5 bg-cream">
+                </div>
+                <div class="flex items-end pb-2">
+                    <label class="flex items-center gap-2 cursor-pointer text-xs font-bold">
+                        <input type="checkbox" id="ooPrivate" class="w-4 h-4 accent-sage-600">
+                        <span>שיעור פרטי (מוסתר)</span>
+                    </label>
+                </div>
+            </div>
+            <button onclick="saveOneOffClass()" class="w-full bg-sage-600 hover:bg-sage-700 text-white font-bold py-3 rounded-xl shadow transition">שמור שיעור</button>
+        </div>
+    </div>
+
+    <!-- מודאל הוספת אירוע / חופשה בטווח תאריכים -->
+    <div id="eventRangeModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-slide-up space-y-3 text-sm">
+            <div class="flex items-center justify-between border-b border-sand pb-2">
+                <h3 class="font-extrabold text-base text-charcoal">✈️ הוספת אירוע / חופשה בטווח</h3>
+                <button onclick="closeModal('eventRangeModal')" class="text-slate-400 font-bold">✕</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block font-bold text-xs text-slate-600 mb-1">מתאריך</label>
+                    <input type="date" id="evStart" onchange="if(document.getElementById('evEnd').value < this.value) document.getElementById('evEnd').value = this.value" class="w-full border border-sand rounded-xl p-2.5 bg-cream">
+                </div>
+                <div>
+                    <label class="block font-bold text-xs text-slate-600 mb-1">עד תאריך (כולל)</label>
+                    <input type="date" id="evEnd" class="w-full border border-sand rounded-xl p-2.5 bg-cream">
+                </div>
+            </div>
+            <div>
+                <label class="block font-bold text-xs text-slate-600 mb-1">כותרת האירוע / חופשה</label>
+                <input type="text" id="evTitle" placeholder="למשל: חופשת סילבי בשוויץ / אירוע יישובי" class="w-full border border-sand rounded-xl p-2.5 bg-cream">
+            </div>
+            <div>
+                <label class="block font-bold text-xs text-slate-600 mb-1">סוג אירוע</label>
+                <select id="evType" class="w-full border border-sand rounded-xl p-2.5 bg-cream">
+                    <option value="vacation">✈️ חופשת סטודיו</option>
+                    <option value="community">🏘️ אירוע יישובי</option>
+                    <option value="holiday">🕯️ חג / מועד</option>
+                </select>
+            </div>
+            <label class="flex items-start gap-2.5 bg-terracotta-50 border border-terracotta-200 p-3 rounded-xl cursor-pointer">
+                <input type="checkbox" id="evCancelClasses" checked class="w-4 h-4 mt-0.5 accent-sage-600">
+                <span class="text-xs font-bold text-charcoal">בטל אוטומטית את כל השיעורים בטווח תאריכים זה</span>
+            </label>
+            <button onclick="saveEventRange()" class="w-full bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold py-3 rounded-xl shadow transition">שמור בלוח השנה</button>
+        </div>
+    </div>
+
+    <!-- מודאל הוספת / עריכת תלמיד -->
+    <div id="studentEditModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-slide-up space-y-3 text-sm max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-sand pb-2">
+                <h3 id="stEditModalTitle" class="font-extrabold text-base text-charcoal">הוספת תלמיד/ה</h3>
+                <button onclick="closeModal('studentEditModal')" class="text-slate-400 font-bold">✕</button>
+            </div>
+            <input type="hidden" id="stEditId">
+            <div>
+                <label class="block font-bold text-xs text-slate-600 mb-1">שם מלא</label>
+                <input type="text" id="stEditName" class="w-full border border-sand rounded-xl p-2.5 bg-cream">
+            </div>
+            <div>
+                <label class="block font-bold text-xs text-slate-600 mb-1">טלפון נייד</label>
+                <input type="tel" id="stEditPhone" placeholder="050-0000000" class="w-full border border-sand rounded-xl p-2.5 bg-cream">
+            </div>
+            <div>
+                <label class="block font-bold text-xs text-slate-600 mb-1">סוג מנוי / הסדר</label>
+                <select id="stEditPlan" onchange="toggleStudentPlanFields()" class="w-full border border-sand rounded-xl p-2.5 bg-cream">
+                    <option value="monthly">מנוי חודשי (1 בשבוע)</option>
+                    <option value="biweekly">מנוי דו-שבועי (2 בשבוע)</option>
+                    <option value="card">כרטיסייה (תוקף 15 שבועות)</option>
+                    <option value="single">כניסה בודדת / ניסיון (65 ₪)</option>
+                </select>
+            </div>
+            <div id="stFixedSlotsContainer" class="space-y-2">
+                <div>
+                    <label class="block font-bold text-xs text-slate-600 mb-1">שיעור קבוע ראשון</label>
+                    <select id="stEditSlot1" class="w-full border border-sand rounded-xl p-2.5 bg-cream"></select>
+                </div>
+                <div id="stSlot2Wrap" class="hidden">
+                    <label class="block font-bold text-xs text-slate-600 mb-1">שיעור קבוע שני (דו-שבועי)</label>
+                    <select id="stEditSlot2" class="w-full border border-sand rounded-xl p-2.5 bg-cream"></select>
+                </div>
+            </div>
+            <div id="stCardFieldsWrap" class="hidden grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block font-bold text-xs text-slate-600 mb-1">יתרת ניקובים</label>
+                    <input type="number" id="stEditCardRem" value="10" min="0" class="w-full border border-sand rounded-xl p-2.5 bg-cream">
+                </div>
+                <div>
+                    <label class="block font-bold text-xs text-slate-600 mb-1">תוקף (15 שבועות)</label>
+                    <input type="date" id="stEditCardExp" class="w-full border border-sand rounded-xl p-2.5 bg-cream">
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block font-bold text-xs text-slate-600 mb-1">אמצעי תשלום</label>
+                    <select id="stEditPayMethod" class="w-full border border-sand rounded-xl p-2.5 bg-cream">
+                        <option value="sumit">SUMIT / Upay</option>
+                        <option value="transfer">העברה בנקאית</option>
+                        <option value="cash">מזומן</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold text-xs text-slate-600 mb-1">תשלום חודשי</label>
+                    <select id="stEditPaid" class="w-full border border-sand rounded-xl p-2.5 bg-cream">
+                        <option value="false">טרם שולם</option>
+                        <option value="true">שולם ✓</option>
+                    </select>
+                </div>
+            </div>
+            <button onclick="saveStudentForm()" class="w-full bg-sage-600 hover:bg-sage-700 text-white font-bold py-3 rounded-xl shadow transition">שמור תלמיד/ה</button>
+        </div>
+    </div>
+
+    <!-- מודאל היסטוריית נוכחות של תלמיד -->
+    <div id="studentHistoryModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[85vh] flex flex-col overflow-hidden shadow-2xl animate-slide-up">
+            <div class="p-4 border-b border-sand flex items-center justify-between bg-cream">
+                <h3 id="stHistTitle" class="font-extrabold text-base text-charcoal">היסטוריית נוכחות</h3>
+                <button onclick="closeModal('studentHistoryModal')" class="text-slate-400 font-bold">✕</button>
+            </div>
+            <div id="stHistBody" class="p-4 overflow-y-auto space-y-2 flex-1"></div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. חיבור חי ל-Supabase
+        // =========================================================================
+        const SUPABASE_URL = 'https://tvuampmcgjbxpodtcout.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_urji0fs-tENosopa0UFzbw_FIYvL3C8';
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        const HEBREW_DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+        const HEBREW_MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+
+        // מצב אפליקציה מרכזי
+        const state = {
+            settings: { id: 1, admin_pin: '1234', max_capacity: 13, late_cancel_enforce: false, silvi_phone: '' },
+            students: [],
+            templates: [],
+            instances: [],
+            registrations: [],
+            events: [],
+            pendingTransfers: [],
+            logs: [],
+            hebcal: {} // מפתח: YYYY-MM-DD -> { hebrew, holidays: [] }
+        };
+
+        const ui = {
+            mode: 'student', // 'student' | 'admin'
+            adminTab: 'calendar',
+            calView: 'month', // 'month' | 'week'
+            viewYear: new Date().getFullYear(),
+            viewMonth: new Date().getMonth(),
+            selectedDate: toLocalDateStr(new Date()),
+            currentStudentId: localStorage.getItem('silvi_yoga_student_id') || null,
+            studentFilter: 'all',
+            showTrialForm: false
+        };
+
+        // =========================================================================
+        // 2. פונקציות עזר לתאריכים והודעות
+        // =========================================================================
+        function toLocalDateStr(dt) {
+            const y = dt.getFullYear();
+            const m = String(dt.getMonth() + 1).padStart(2, '0');
+            const d = String(dt.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function addDaysStr(baseDateStr, days) {
+            const dt = new Date(baseDateStr + 'T12:00:00');
+            dt.setDate(dt.getDate() + days);
+            return toLocalDateStr(dt);
+        }
+
+        function formatDisplayDate(dateStr) {
+            const dt = new Date(dateStr + 'T12:00:00');
+            const [, m, d] = dateStr.split('-');
+            return `יום ${HEBREW_DAYS[dt.getDay()]}, ${d}/${m}`;
+        }
+
+        function formatPrivateName(fullName) {
+            if (!fullName) return '';
+            const parts = fullName.trim().split(/\s+/);
+            return parts.length === 1 ? parts[0] : `${parts[0]} ${parts[1][0]}.`;
+        }
+
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const el = document.createElement('div');
+            const colors = type === 'error'
+                ? 'bg-red-700 text-white'
+                : type === 'warning'
+                    ? 'bg-terracotta-600 text-white'
+                    : 'bg-charcoal text-white';
+            el.className = `pointer-events-auto ${colors} text-xs font-bold px-4 py-3 rounded-2xl shadow-lg max-w-sm w-full text-center animate-fade-in`;
+            el.textContent = msg;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 4000);
+        }
+
+        function showNoticeModal(icon, title, text) {
+            document.getElementById('noticeIcon').textContent = icon;
+            document.getElementById('noticeTitle').textContent = title;
+            document.getElementById('noticeText').textContent = text;
+            document.getElementById('noticeModal').classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 3. טעינת נתונים מ-Supabase + Hebcal API
+        // =========================================================================
+        async function loadAllData() {
+            const badge = document.getElementById('connectionBadge');
+            try {
+                const [
+                    resSettings,
+                    resStudents,
+                    resTemplates,
+                    resInstances,
+                    resRegs,
+                    resEvents,
+                    resTransfers,
+                    resLogs
+                ] = await Promise.all([
+                    sb.from('studio_settings').select('*').eq('id', 1).maybeSingle(),
+                    sb.from('students').select('*').order('full_name'),
+                    sb.from('class_templates').select('*').order('day_of_week').order('start_time'),
+                    sb.from('class_instances').select('*'),
+                    sb.from('class_registrations').select('*'),
+                    sb.from('studio_events').select('*').order('start_date'),
+                    sb.from('pending_transfers').select('*').eq('status', 'pending').order('created_at', { ascending: false }),
+                    sb.from('activity_logs').select('*').order('created_at', { ascending: false }).limit(60)
+                ]);
+
+                if (resSettings.error) throw resSettings.error;
+                if (resSettings.data) state.settings = resSettings.data;
+                state.students = resStudents.data || [];
+                state.templates = resTemplates.data || [];
+                state.instances = resInstances.data || [];
+                state.registrations = resRegs.data || [];
+                state.events = resEvents.data || [];
+                state.pendingTransfers = resTransfers.data || [];
+                state.logs = resLogs.data || [];
+
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span class="text-emerald-700">מחובר לענן</span>`;
+                renderAll();
+            } catch (err) {
+                console.error(err);
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-500"></span><span class="text-red-600">שגיאת חיבור</span>`;
+                showToast('שגיאה בטעינת נתונים מ-Supabase: ' + (err.message || ''), 'error');
+            }
+        }
+
+        async function fetchHebcal(year, month1Based) {
+            const cacheKey = `${year}-${month1Based}`;
+            if (state.hebcal[cacheKey]) return;
+            state.hebcal[cacheKey] = true;
+            try {
+                const url = `https://www.hebcal.com/hebcal?v=1&cfg=json&maj=on&min=on&mod=on&nx=on&year=${year}&month=${month1Based}&lg=he&d=on`;
+                const res = await fetch(url);
+                if (!res.ok) return;
+                const data = await res.json();
+                (data.items || []).forEach(item => {
+                    const d = item.date ? item.date.slice(0, 10) : null;
+                    if (!d) return;
+                    if (!state.hebcal[d]) state.hebcal[d] = { hebrew: '', holidays: [] };
+                    if (item.category === 'hebdate') {
+                        state.hebcal[d].hebrew = item.hebrew || '';
+                    } else if (item.hebrew && !state.hebcal[d].holidays.includes(item.hebrew)) {
+                        state.hebcal[d].holidays.push(item.hebrew);
+                    }
+                });
+                renderCalendar();
+                renderSelectedDayPanel();
+            } catch (e) {
+                // גיבוי אוטומטי דרך Intl
+            }
+        }
+
+        function getHebInfo(dateStr) {
+            if (state.hebcal[dateStr]) return state.hebcal[dateStr];
+            try {
+                const dt = new Date(dateStr + 'T12:00:00');
+                const heb = new Intl.DateTimeFormat('he-IL-u-ca-hebrew', { day: 'numeric', month: 'long' }).format(dt);
+                return { hebrew: heb, holidays: [] };
+            } catch {
+                return { hebrew: '', holidays: [] };
+            }
+        }
+
+        async function logActivity(logType, message, studentId = null, classInstanceId = null) {
+            try {
+                await sb.from('activity_logs').insert({
+                    log_type: logType,
+                    message,
+                    student_id: studentId,
+                    class_instance_id: classInstanceId
+                });
+            } catch (e) {
+                console.error('Log error:', e);
+            }
+        }
+
+        // =========================================================================
+        // 4. מיזוג תבניות שיעורים + מופעים שמורים + אירועים בטווח תאריכים
+        // =========================================================================
+        function getEventsForDate(dateStr) {
+            return state.events.filter(ev => dateStr >= ev.start_date && dateStr <= ev.end_date);
+        }
+
+        function getSessionsForDate(dateStr) {
+            const dt = new Date(dateStr + 'T12:00:00');
+            const dow = dt.getDay();
+            const dayEvents = getEventsForDate(dateStr);
+            const rangeCancelEvent = dayEvents.find(e => e.cancel_classes);
+
+            const dbInstancesForDay = state.instances.filter(i => i.class_date === dateStr);
+            const sessions = [];
+
+            // 1. תבניות קבועות ליום זה
+            state.templates.filter(t => t.day_of_week === dow).forEach(tpl => {
+                const expectedId = `${dateStr}_${tpl.id}`;
+                const existing = dbInstancesForDay.find(i => i.id === expectedId);
+                if (existing) {
+                    sessions.push({
+                        ...existing,
+                        is_cancelled: existing.is_cancelled || Boolean(rangeCancelEvent),
+                        cancel_reason: existing.cancel_reason || (rangeCancelEvent ? rangeCancelEvent.title : null),
+                        _fromDb: true,
+                        _templateId: tpl.id
+                    });
+                } else {
+                    sessions.push({
+                        id: expectedId,
+                        class_date: dateStr,
+                        start_time: tpl.start_time,
+                        end_time: tpl.end_time,
+                        title: tpl.title,
+                        is_private: tpl.is_private,
+                        is_one_off: false,
+                        is_cancelled: Boolean(rangeCancelEvent),
+                        cancel_reason: rangeCancelEvent ? rangeCancelEvent.title : null,
+                        max_capacity: tpl.max_capacity || state.settings.max_capacity || 13,
+                        attendance_taken: false,
+                        _fromDb: false,
+                        _templateId: tpl.id
+                    });
+                }
+            });
+
+            // 2. שיעורים חד-פעמיים (מחוץ למערכת)
+            dbInstancesForDay.filter(i => i.is_one_off).forEach(oneOff => {
+                sessions.push({
+                    ...oneOff,
+                    _fromDb: true,
+                    _templateId: null
+                });
+            });
+
+            return sessions.sort((a, b) => a.start_time.localeCompare(b.start_time));
+        }
+
+        // וידוא קיום שורת class_instances ב-Supabase לפני כל רישום/ביטול/עריכה
+        async function ensureClassInstance(session) {
+            const payload = {
+                id: session.id,
+                class_date: session.class_date,
+                start_time: session.start_time,
+                end_time: session.end_time,
+                title: session.title,
+                is_private: Boolean(session.is_private),
+                is_one_off: Boolean(session.is_one_off),
+                is_cancelled: Boolean(session.is_cancelled),
+                cancel_reason: session.cancel_reason || null,
+                max_capacity: session.max_capacity || 13,
+                attendance_taken: Boolean(session.attendance_taken)
+            };
+            const { error } = await sb.from('class_instances').upsert(payload, { onConflict: 'id' });
+            if (error) throw error;
+        }
+
+        function getSessionRegs(sessionId) {
+            const all = state.registrations.filter(r => r.class_instance_id === sessionId);
+            return {
+                registered: all.filter(r => r.status === 'registered'),
+                pending: all.filter(r => r.status === 'pending_confirm'),
+                waitlist: all.filter(r => r.status === 'waitlist').sort((a, b) => (a.waitlist_position || 0) - (b.waitlist_position || 0)),
+                all
+            };
+        }
+
+        // =========================================================================
+        // 5. רינדור ראשי, זיהוי תלמיד ובאנר שריון מהמתנה
+        // =========================================================================
+        function renderAll() {
+            renderStudentIdentityBar();
+            renderPendingOfferBanner();
+            renderCalendar();
+            renderSelectedDayPanel();
+            if (ui.mode === 'admin') {
+                if (ui.adminTab === 'students') renderStudentsTab();
+                if (ui.adminTab === 'transfers') renderTransfersTab();
+                if (ui.adminTab === 'settings') renderSettingsTab();
+            }
+        }
+
+        function renderStudentIdentityBar() {
+            const bar = document.getElementById('studentIdentityBar');
+            const content = document.getElementById('studentIdentityContent');
+            const btnChange = document.getElementById('btnChangeStudent');
+
+            if (ui.mode === 'admin') {
+                bar.classList.add('hidden');
+                return;
+            }
+            bar.classList.remove('hidden');
+
+            const current = state.students.find(s => s.id === ui.currentStudentId);
+            if (current) {
+                btnChange.classList.remove('hidden');
+                const planText = current.plan_type === 'biweekly' ? 'מנוי דו-שבועי'
+                    : current.plan_type === 'monthly' ? 'מנוי חודשי'
+                    : current.plan_type === 'card' ? `כרטיסייה (${current.card_remaining || 0} ניקובים)`
+                    : 'כניסה בודדת';
+                content.innerHTML = `
+                    <div class="flex items-center justify-between bg-sage-50 border border-sage-200 rounded-2xl px-3.5 py-2.5">
+                        <div>
+                            <div class="font-extrabold text-sm text-charcoal">שלום, ${current.full_name}</div>
+                            <div class="text-[11px] text-sage-700 font-semibold">${planText} • יתרת השלמות: ${current.makeup_credits || 0}</div>
+                        </div>
+                        <span class="text-lg">🌿</span>
+                    </div>
+                `;
+            } else {
+                btnChange.classList.add('hidden');
+                content.innerHTML = `
+                    <div class="flex gap-2">
+                        <select id="quickStudentSelect" onchange="selectCurrentStudent(this.value)" class="flex-1 border border-sand rounded-xl p-2.5 text-xs sm:text-sm bg-cream font-bold text-charcoal">
+                            <option value="">בחרי את שמך מהרשימה...</option>
+                            ${state.students.map(s => `<option value="${s.id}">${s.full_name}</option>`).join('')}
+                        </select>
+                        <input type="tel" id="quickPhoneInput" placeholder="או הקלידי נייד" oninput="identifyByPhone(this.value)" class="w-32 sm:w-36 border border-sand rounded-xl p-2.5 text-xs bg-cream">
+                    </div>
+                `;
+            }
+        }
+
+        function selectCurrentStudent(id) {
+            if (!id) return;
+            ui.currentStudentId = id;
+            localStorage.setItem('silvi_yoga_student_id', id);
+            renderAll();
+        }
+
+        function identifyByPhone(val) {
+            const clean = val.replace(/\D/g, '');
+            if (clean.length < 9) return;
+            const found = state.students.find(s => (s.phone || '').replace(/\D/g, '') === clean);
+            if (found) {
+                selectCurrentStudent(found.id);
+                showToast(`זוהה בהצלחה: ${found.full_name}`);
+            }
+        }
+
+        function clearCurrentStudent() {
+            ui.currentStudentId = null;
+            localStorage.removeItem('silvi_yoga_student_id');
+            renderAll();
+        }
+
+        function renderPendingOfferBanner() {
+            const banner = document.getElementById('pendingOfferBanner');
+            if (ui.mode === 'admin' || !ui.currentStudentId) {
+                banner.classList.add('hidden');
+                return;
+            }
+            const offer = state.registrations.find(r => r.student_id === ui.currentStudentId && r.status === 'pending_confirm');
+            if (!offer) {
+                banner.classList.add('hidden');
+                return;
+            }
+            const inst = state.instances.find(i => i.id === offer.class_instance_id);
+            const expTime = offer.offer_expires_at ? new Date(offer.offer_expires_at).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }) : '';
+            banner.classList.remove('hidden');
+            banner.innerHTML = `
+                <div class="text-sm font-extrabold">🎉 התפנה עבורך מקום מרשימת ההמתנה!</div>
+                <div class="text-xs text-sage-100">
+                    ${inst ? `${formatDisplayDate(inst.class_date)} • ${inst.start_time}–${inst.end_time} (${inst.title})` : ''}
+                    ${expTime ? `<br>המקום שמור עבורך עד השעה <strong>${expTime}</strong>.` : ''}
+                </div>
+                <div class="flex gap-2 pt-1">
+                    <button onclick="confirmWaitlistOffer('${offer.id}')" class="flex-1 bg-white text-sage-700 font-extrabold text-xs py-2.5 rounded-xl shadow">✅ אשר הגעה</button>
+                    <button onclick="declineWaitlistOffer('${offer.id}', '${offer.class_instance_id}')" class="flex-1 bg-sage-700/60 border border-white/30 text-white font-bold text-xs py-2.5 rounded-xl">וותר על המקום</button>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 6. לוח שנה חודשי/שבועי ופאנל היום הנבחר
+        // =========================================================================
+        function setCalView(v) {
+            ui.calView = v;
+            document.getElementById('btnViewMonth').className = v === 'month' ? 'px-2.5 py-1 rounded-lg bg-charcoal text-white transition' : 'px-2.5 py-1 rounded-lg text-slate-600 transition';
+            document.getElementById('btnViewWeek').className = v === 'week' ? 'px-2.5 py-1 rounded-lg bg-charcoal text-white transition' : 'px-2.5 py-1 rounded-lg text-slate-600 transition';
+            renderCalendar();
+        }
+
+        function navigateCalendar(delta) {
+            if (ui.calView === 'month') {
+                ui.viewMonth += delta;
+                if (ui.viewMonth < 0) { ui.viewMonth = 11; ui.viewYear--; }
+                if (ui.viewMonth > 11) { ui.viewMonth = 0; ui.viewYear++; }
+                ui.selectedDate = `${ui.viewYear}-${String(ui.viewMonth + 1).padStart(2, '0')}-01`;
+            } else {
+                const dt = new Date(ui.selectedDate + 'T12:00:00');
+                dt.setDate(dt.getDate() + delta * 7);
+                ui.viewYear = dt.getFullYear();
+                ui.viewMonth = dt.getMonth();
+                ui.selectedDate = toLocalDateStr(dt);
+            }
+            fetchHebcal(ui.viewYear, ui.viewMonth + 1);
+            renderCalendar();
+            renderSelectedDayPanel();
+        }
+
+        function selectDay(dateStr) {
+            ui.selectedDate = dateStr;
+            renderCalendar();
+            renderSelectedDayPanel();
+        }
+
+        function renderCalendar() {
+            document.getElementById('calTitle').textContent = `${HEBREW_MONTHS[ui.viewMonth]} ${ui.viewYear}`;
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = '';
+
+            const dates = [];
+            if (ui.calView === 'month') {
+                const firstDow = new Date(ui.viewYear, ui.viewMonth, 1).getDay();
+                const daysInMonth = new Date(ui.viewYear, ui.viewMonth + 1, 0).getDate();
+                for (let i = 0; i < firstDow; i++) dates.push(null);
+                for (let d = 1; d <= daysInMonth; d++) {
+                    dates.push(`${ui.viewYear}-${String(ui.viewMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
+                }
+            } else {
+                const sel = new Date(ui.selectedDate + 'T12:00:00');
+                const sun = new Date(sel);
+                sun.setDate(sel.getDate() - sel.getDay());
+                for (let i = 0; i < 7; i++) {
+                    const cur = new Date(sun);
+                    cur.setDate(sun.getDate() + i);
+                    dates.push(toLocalDateStr(cur));
+                }
+            }
+
+            const todayStr = toLocalDateStr(new Date());
+
+            dates.forEach(dateStr => {
+                if (!dateStr) {
+                    const empty = document.createElement('div');
+                    empty.className = 'h-16 sm:h-20 rounded-2xl bg-cream/60';
+                    grid.appendChild(empty);
+                    return;
+                }
+                const dayNum = parseInt(dateStr.split('-')[2], 10);
+                const isSelected = dateStr === ui.selectedDate;
+                const isToday = dateStr === todayStr;
+                const heb = getHebInfo(dateStr);
+                const hasHoliday = heb.holidays && heb.holidays.length > 0;
+                const evs = getEventsForDate(dateStr);
+                const isVac = evs.some(e => e.cancel_classes);
+
+                const allSessions = getSessionsForDate(dateStr);
+                const visible = ui.mode === 'admin' ? allSessions : allSessions.filter(s => !s.is_private);
+
+                const dotsHtml = visible.map(s => {
+                    const { registered, pending } = getSessionRegs(s.id);
+                    const occ = registered.length + pending.length;
+                    let cls = 'bg-sage-500';
+                    if (s.is_cancelled) cls = 'bg-red-400';
+                    else if (occ >= s.max_capacity) cls = 'bg-terracotta-500';
+                    return `<span class="w-2 h-2 rounded-full ${cls} ${s.is_private ? 'ring-1 ring-charcoal' : ''}"></span>`;
+                }).join('');
+
+                const btn = document.createElement('button');
+                btn.onclick = () => selectDay(dateStr);
+                btn.className = `h-16 sm:h-20 rounded-2xl p-1 sm:p-1.5 flex flex-col justify-between text-right transition border overflow-hidden ${
+                    isSelected ? 'bg-sage-50 border-sage-600 ring-2 ring-sage-500/30'
+                    : isVac ? 'bg-red-50/60 border-red-200'
+                    : hasHoliday ? 'bg-terracotta-50 border-terracotta-200'
+                    : 'bg-white border-sand hover:bg-cream'
+                }`;
+
+                const shortHeb = heb.hebrew ? heb.hebrew.split(' ')[0] : '';
+                const labelText = isVac ? '✈️ ' + evs[0].title : hasHoliday ? '🕯️ ' + heb.holidays[0] : evs.length ? '🏘️ ' + evs[0].title : '';
+
+                btn.innerHTML = `
+                    <div class="w-full flex items-center justify-between">
+                        <span class="text-xs sm:text-sm font-extrabold ${isToday ? 'bg-charcoal text-white w-5 h-5 rounded-full flex items-center justify-center text-[11px]' : 'text-charcoal'}">${dayNum}</span>
+                        <span class="text-[9px] text-slate-400">${shortHeb}</span>
+                    </div>
+                    <div class="w-full truncate text-[9px] font-bold ${isVac ? 'text-red-700' : hasHoliday ? 'text-terracotta-600' : 'text-sage-700'}">${labelText || '&nbsp;'}</div>
+                    <div class="flex items-center justify-center gap-1 w-full pb-0.5">${dotsHtml}</div>
+                `;
+                grid.appendChild(btn);
+            });
+        }
+
+        function renderSelectedDayPanel() {
+            const panel = document.getElementById('selectedDayPanel');
+            const heb = getHebInfo(ui.selectedDate);
+            const evs = getEventsForDate(ui.selectedDate);
+            const allSessions = getSessionsForDate(ui.selectedDate);
+            const visible = ui.mode === 'admin' ? allSessions : allSessions.filter(s => !s.is_private);
+
+            const badgesHtml = `
+                <div class="flex flex-wrap gap-1.5">
+                    ${heb.hebrew ? `<span class="text-[11px] font-bold bg-cream border border-sand text-slate-700 px-2.5 py-0.5 rounded-full">${heb.hebrew}</span>` : ''}
+                    ${(heb.holidays || []).map(h => `<span class="text-[11px] font-bold bg-terracotta-100 text-terracotta-600 px-2.5 py-0.5 rounded-full">🕯️ ${h}</span>`).join('')}
+                    ${evs.map(e => `
+                        <span class="text-[11px] font-bold ${e.cancel_classes ? 'bg-red-50 border-red-200 text-red-700' : 'bg-sage-50 border-sage-200 text-sage-700'} border px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                            <span>${e.cancel_classes ? '✈️' : '🏘️'} ${e.title}</span>
+                            ${ui.mode === 'admin' ? `<button onclick="deleteEvent('${e.id}')" class="text-red-600 font-extrabold mr-1">✕</button>` : ''}
+                        </span>
+                    `).join('')}
+                </div>
+            `;
+
+            let listHtml = '';
+            if (visible.length === 0) {
+                listHtml = `<div class="bg-cream border border-sand rounded-2xl p-4 text-center text-xs text-slate-500">אין שיעורים ביום זה.</div>`;
+            } else {
+                listHtml = visible.map(sess => {
+                    const { registered, pending, waitlist } = getSessionRegs(sess.id);
+                    const occ = registered.length + pending.length;
+                    const isFull = occ >= sess.max_capacity;
+
+                    let pill = '';
+                    if (sess.is_cancelled) pill = `<span class="bg-red-100 text-red-700 text-[11px] font-bold px-2.5 py-0.5 rounded-full">מבוטל ${sess.cancel_reason ? `(${sess.cancel_reason})` : ''}</span>`;
+                    else if (isFull) pill = `<span class="bg-terracotta-100 text-terracotta-600 text-[11px] font-bold px-2.5 py-0.5 rounded-full">מלא (${registered.length}/${sess.max_capacity}) • ${waitlist.length} בהמתנה</span>`;
+                    else pill = `<span class="bg-sage-100 text-sage-700 text-[11px] font-bold px-2.5 py-0.5 rounded-full">${registered.length}/${sess.max_capacity} רשומים (${sess.max_capacity - occ} פנויים)</span>`;
+
+                    if (ui.mode === 'student') {
+                        const myReg = ui.currentStudentId ? state.registrations.find(r => r.class_instance_id === sess.id && r.student_id === ui.currentStudentId && r.status !== 'cancelled') : null;
+                        return `
+                            <button onclick="openStudentClassModal('${sess.id}')" class="w-full text-right bg-cream/70 hover:bg-sage-50 transition rounded-2xl p-3.5 border ${sess.is_cancelled ? 'border-red-200 opacity-75' : 'border-sand'} flex items-center justify-between gap-2">
+                                <div class="space-y-1">
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-extrabold text-sm text-charcoal">${sess.start_time}–${sess.end_time}</span>
+                                        ${sess.is_one_off ? `<span class="text-[10px] font-bold bg-terracotta-100 text-terracotta-600 px-2 py-0.5 rounded-full">מיוחד</span>` : ''}
+                                        ${myReg ? `<span class="text-[10px] font-bold bg-sage-600 text-white px-2 py-0.5 rounded-full">${myReg.status === 'registered' ? 'רשומ/ה ✓' : myReg.status === 'pending_confirm' ? 'ממתין לאישורך!' : 'בהמתנה'}</span>` : ''}
+                                    </div>
+                                    <div class="text-xs font-semibold text-slate-700">${sess.title}</div>
+                                    <div>${pill}</div>
+                                </div>
+                                <span class="w-8 h-8 rounded-full bg-white border border-sand flex items-center justify-center text-sage-700 font-bold shrink-0">←</span>
+                            </button>
+                        `;
+                    } else {
+                        return `
+                            <div class="bg-cream/70 rounded-2xl p-3.5 border ${sess.is_private ? 'border-terracotta-500' : 'border-sand'} space-y-2">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="space-y-1">
+                                        <div class="flex items-center gap-1.5 flex-wrap">
+                                            <span class="font-extrabold text-sm text-charcoal">${sess.start_time}–${sess.end_time}</span>
+                                            ${sess.is_private ? `<span class="text-[10px] font-bold bg-terracotta-500 text-white px-2 py-0.5 rounded-full">פרטי</span>` : ''}
+                                            ${sess.attendance_taken ? `<span class="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">נוכחות סומנה ✓</span>` : ''}
+                                        </div>
+                                        <div class="text-xs font-semibold text-slate-700">${sess.title}</div>
+                                        <div>${pill}</div>
+                                    </div>
+                                    <button onclick="openAdminClassModal('${sess.id}')" class="bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs px-3 py-2 rounded-xl shrink-0">ניהול ונוכחות</button>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }).join('');
+            }
+
+            panel.innerHTML = `
+                <h2 class="text-base font-extrabold text-charcoal">${formatDisplayDate(ui.selectedDate)}</h2>
+                ${badgesHtml}
+                <div class="space-y-2.5 pt-1">${listHtml}</div>
+            `;
+        }
+
+        // =========================================================================
+        // 7. פעולות תלמיד: רישום פתוח (ללא חסימה), המתנה אינסופית, ביטול ושריון
+        // =========================================================================
+        function checkStudentExceptions(student, session) {
+            const reasons = [];
+            if (student.plan_type === 'monthly' || student.plan_type === 'biweekly') {
+                if (!student.is_paid_current_month) reasons.push('המנוי החודשי טרם הוסדר החודש');
+                const isFixed = session._templateId && (student.fixed_slots || []).includes(session._templateId);
+                if (!isFixed && (student.makeup_credits || 0) <= 0) reasons.push('אין יתרת שיעורי השלמה זמינה (0)');
+            } else if (student.plan_type === 'card') {
+                if ((student.card_remaining || 0) <= 0) reasons.push('יתרת הניקובים בכרטיסייה היא 0');
+                if (student.card_expiry && student.card_expiry < toLocalDateStr(new Date())) reasons.push(`תוקף הכרטיסייה פג (${student.card_expiry})`);
+            }
+            return {
+                isException: reasons.length > 0,
+                reason: reasons.join(' • ')
+            };
+        }
+
+        function openStudentClassModal(sessionId) {
+            const sessions = getSessionsForDate(ui.selectedDate);
+            const sess = sessions.find(s => s.id === sessionId);
+            if (!sess) return;
+
+            document.getElementById('stModalSub').textContent = `${formatDisplayDate(sess.class_date)} • ${sess.start_time}–${sess.end_time}`;
+            document.getElementById('stModalTitle').textContent = sess.title;
+            const body = document.getElementById('stModalBody');
+
+            if (sess.is_cancelled) {
+                body.innerHTML = `<div class="bg-red-50 border border-red-200 rounded-2xl p-4 text-center text-sm font-bold text-red-700">השיעור מבוטל ${sess.cancel_reason ? `(${sess.cancel_reason})` : ''}</div>`;
+                document.getElementById('studentClassModal').classList.remove('hidden');
+                return;
+            }
+
+            const { registered, pending, waitlist } = getSessionRegs(sess.id);
+            const occ = registered.length + pending.length;
+            const isFull = occ >= sess.max_capacity;
+
+            const currentStudent = state.students.find(s => s.id === ui.currentStudentId);
+            const myReg = currentStudent ? state.registrations.find(r => r.class_instance_id === sess.id && r.student_id === currentStudent.id && r.status !== 'cancelled') : null;
+
+            let actionArea = '';
+            if (!currentStudent) {
+                actionArea = `<div class="bg-terracotta-50 border border-terracotta-200 rounded-2xl p-3 text-xs font-bold text-charcoal text-center">כדי להירשם או לבטל, אנא בחרי קודם את שמך בסרגל הזיהוי שבראש המסך.</div>`;
+            } else if (myReg && myReg.status === 'pending_confirm') {
+                actionArea = `
+                    <div class="bg-sage-50 border border-sage-200 rounded-2xl p-3 space-y-2 text-center">
+                        <div class="text-xs font-extrabold text-sage-700">התפנה עבורך מקום! האם את מגיעה?</div>
+                        <div class="flex gap-2">
+                            <button onclick="confirmWaitlistOffer('${myReg.id}')" class="flex-1 bg-sage-600 text-white font-bold py-2.5 rounded-xl text-xs">✅ אשר הגעה</button>
+                            <button onclick="declineWaitlistOffer('${myReg.id}', '${sess.id}')" class="flex-1 bg-red-50 text-red-700 border border-red-200 font-bold py-2.5 rounded-xl text-xs">וותר על המקום</button>
+                        </div>
+                    </div>
+                `;
+            } else if (myReg) {
+                actionArea = `
+                    <button onclick="studentCancelRegistration('${sess.id}', '${myReg.id}')" class="w-full bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold py-3 rounded-2xl text-sm transition">
+                        ✕ בטל הגעה (${myReg.status === 'waitlist' ? 'יציאה מהמתנה' : 'הסרה מהשיעור'})
+                    </button>
+                `;
+            } else if (!isFull) {
+                actionArea = `
+                    <button onclick="studentRegister('${sess.id}', 'registered')" class="w-full bg-sage-600 hover:bg-sage-700 text-white font-extrabold py-3.5 rounded-2xl shadow text-sm transition">
+                        🧘 הירשם לשיעור (${sess.max_capacity - occ} מקומות פנויים)
+                    </button>
+                `;
+            } else {
+                actionArea = `
+                    <button onclick="studentRegister('${sess.id}', 'waitlist')" class="w-full bg-terracotta-500 hover:bg-terracotta-600 text-white font-extrabold py-3.5 rounded-2xl shadow text-sm transition">
+                        ⏳ הצטרפות לרשימת המתנה (מקום ${waitlist.length + 1} בתור)
+                    </button>
+                `;
+            }
+
+            const chips = registered.map(r => {
+                const st = state.students.find(s => s.id === r.student_id);
+                return `<span class="bg-cream border border-sand text-charcoal text-xs px-3 py-1 rounded-full">${st ? formatPrivateName(st.full_name) : ''}</span>`;
+            }).join('');
+
+            body.innerHTML = `
+                ${actionArea}
+                ${waitlist.length > 0 ? `
+                    <div class="bg-terracotta-50 border border-terracotta-200 rounded-2xl p-3 space-y-1.5">
+                        <div class="text-xs font-bold text-terracotta-600">רשימת המתנה (${waitlist.length}):</div>
+                        <div class="flex flex-wrap gap-1.5">
+                            ${waitlist.map((r, i) => {
+                                const st = state.students.find(s => s.id === r.student_id);
+                                return `<span class="bg-white border border-terracotta-200 text-xs px-2.5 py-0.5 rounded-full">${i + 1}. ${st ? formatPrivateName(st.full_name) : ''}</span>`;
+                            }).join('')}
+                        </div>
+                    </div>
+                ` : ''}
+                <div class="space-y-2 pt-2 border-t border-sand">
+                    <div class="text-xs font-bold text-slate-600">רשומים לשיעור (${registered.length}/${sess.max_capacity}):</div>
+                    <div class="flex flex-wrap gap-1.5">${chips || '<span class="text-xs text-slate-400">אין רשומים עדיין</span>'}</div>
+                </div>
+            `;
+            document.getElementById('studentClassModal').classList.remove('hidden');
+        }
+
+        async function studentRegister(sessionId, targetStatus) {
+            const student = state.students.find(s => s.id === ui.currentStudentId);
+            const sess = getSessionsForDate(ui.selectedDate).find(s => s.id === sessionId);
+            if (!student || !sess) return;
+
+            try {
+                await ensureClassInstance(sess);
+                const { waitlist } = getSessionRegs(sess.id);
+                const exc = checkStudentExceptions(student, sess);
+
+                const payload = {
+                    class_instance_id: sess.id,
+                    student_id: student.id,
+                    status: targetStatus,
+                    waitlist_position: targetStatus === 'waitlist' ? (waitlist.length + 1) : null,
+                    is_exception: exc.isException,
+                    exception_reason: exc.isException ? exc.reason : null
+                };
+
+                const { error } = await sb.from('class_registrations').upsert(payload, { onConflict: 'class_instance_id,student_id' });
+                if (error) throw error;
+
+                // עדכון יתרות ברישום רגיל
+                if (targetStatus === 'registered') {
+                    if ((student.plan_type === 'monthly' || student.plan_type === 'biweekly') && !(student.fixed_slots || []).includes(sess._templateId) && (student.makeup_credits || 0) > 0) {
+                        await sb.from('students').update({ makeup_credits: student.makeup_credits - 1 }).eq('id', student.id);
+                    } else if (student.plan_type === 'card' && (student.card_remaining || 0) > 0) {
+                        await sb.from('students').update({ card_remaining: student.card_remaining - 1 }).eq('id', student.id);
+                    }
+                }
+
+                await logActivity(
+                    exc.isException ? 'exception' : targetStatus,
+                    `${student.full_name} נרשמ/ה (${targetStatus === 'waitlist' ? 'המתנה' : 'שיעור'}) ל-${formatDisplayDate(sess.class_date)} ${sess.start_time}${exc.isException ? ` | ⚠️ חריגה: ${exc.reason}` : ''}`,
+                    student.id,
+                    sess.id
+                );
+
+                await loadAllData();
+                closeModal('studentClassModal');
+
+                if (exc.isException) {
+                    showNoticeModal('⚠️', 'הרישום נקלט בהצלחה!', `שימ/י לב: ${exc.reason}.\nאנא הסדיר/י זאת מול סילבי. הודעה נשלחה גם לסילבי.`);
+                } else {
+                    showToast(targetStatus === 'waitlist' ? 'נוספת לרשימת ההמתנה בהצלחה' : 'נרשמת לשיעור בהצלחה! 🧘');
+                }
+            } catch (err) {
+                showToast('שגיאה ברישום: ' + err.message, 'error');
+            }
+        }
+
+        async function studentCancelRegistration(sessionId, regId) {
+            const student = state.students.find(s => s.id === ui.currentStudentId);
+            const sess = getSessionsForDate(ui.selectedDate).find(s => s.id === sessionId);
+            const reg = state.registrations.find(r => r.id === regId);
+            if (!student || !sess || !reg) return;
+
+            try {
+                const { registered, pending, waitlist } = getSessionRegs(sess.id);
+                const wasFull = (registered.length + pending.length) >= sess.max_capacity;
+                const wasRegistered = reg.status === 'registered';
+
+                // בדיקת חלון שעתיים לפני השיעור
+                const classStart = new Date(`${sess.class_date}T${sess.start_time}:00`);
+                const diffHours = (classStart - new Date()) / (1000 * 60 * 60);
+                const isLateCancel = wasRegistered && diffHours > 0 && diffHours < 2;
+
+                const { error } = await sb.from('class_registrations').update({ status: 'cancelled', waitlist_position: null }).eq('id', regId);
+                if (error) throw error;
+
+                // זיכוי השלמה / ניקוב (אלא אם הופעלה אכיפת ביטול מאוחר)
+                const shouldCredit = wasRegistered && (!isLateCancel || !state.settings.late_cancel_enforce);
+                if (shouldCredit) {
+                    if (student.plan_type === 'monthly' || student.plan_type === 'biweekly') {
+                        await sb.from('students').update({ makeup_credits: (student.makeup_credits || 0) + 1 }).eq('id', student.id);
+                    } else if (student.plan_type === 'card') {
+                        await sb.from('students').update({ card_remaining: (student.card_remaining || 0) + 1 }).eq('id', student.id);
+                    }
+                }
+
+                await logActivity(
+                    isLateCancel ? 'late_cancel' : 'cancel',
+                    `${student.full_name} ביטל/ה הגעה ל-${formatDisplayDate(sess.class_date)} ${sess.start_time}${isLateCancel ? ' (ביטול מאוחר < שעתיים)' : ''}`,
+                    student.id,
+                    sess.id
+                );
+
+                // קידום אוטומטי מהמתנה אם התפנה מקום בשיעור מלא
+                if (wasRegistered && wasFull && waitlist.length > 0 && pending.length === 0) {
+                    await promoteNextWaitlist(sess, waitlist[0]);
+                }
+
+                await loadAllData();
+                closeModal('studentClassModal');
+
+                if (isLateCancel) {
+                    showNoticeModal(
+                        '⏰',
+                        'הביטול נקלט',
+                        state.settings.late_cancel_enforce
+                            ? 'שימ/י לב: ביטול פחות משעתיים לפני תחילת השיעור אינו מזכה בשיעור השלמה לפי תקנון הסטודיו.'
+                            : 'זוכית בשיעור השלמה כרגיל. תזכורת ידידותית מתקנון הסטודיו: ביטולים נערכים עד שעתיים לפני תחילת השיעור, כדי שנוכל לשבץ ממתינים בזמן 🙏'
+                    );
+                } else {
+                    showToast('הביטול נקלט בהצלחה');
+                }
+            } catch (err) {
+                showToast('שגיאה בביטול: ' + err.message, 'error');
+            }
+        }
+
+        async function promoteNextWaitlist(sess, nextReg) {
+            const classStart = new Date(`${sess.class_date}T${sess.start_time}:00`);
+            const diffHours = (classStart - new Date()) / (1000 * 60 * 60);
+            const mins = (diffHours > 0 && diffHours <= 4) ? 35 : 90;
+            const expiresAt = new Date(Date.now() + mins * 60 * 1000).toISOString();
+
+            await sb.from('class_registrations').update({
+                status: 'pending_confirm',
+                offer_expires_at: expiresAt
+            }).eq('id', nextReg.id);
+
+            const st = state.students.find(s => s.id === nextReg.student_id);
+            await logActivity(
+                'waitlist_offer',
+                `התפנה מקום ב-${formatDisplayDate(sess.class_date)} ${sess.start_time} – נשלחה הצעת שריון ל-${st ? st.full_name : ''} (תוקף: ${mins} דק׳)`,
+                nextReg.student_id,
+                sess.id
+            );
+        }
+
+        async function confirmWaitlistOffer(regId) {
+            try {
+                const { error } = await sb.from('class_registrations').update({
+                    status: 'registered',
+                    waitlist_position: null,
+                    offer_expires_at: null
+                }).eq('id', regId);
+                if (error) throw error;
+                await logActivity('waitlist_confirmed', 'תלמיד/ה אישר/ה הגעה מרשימת ההמתנה ושובצ/ה בשיעור', ui.currentStudentId);
+                await loadAllData();
+                closeModal('studentClassModal');
+                showToast('הגעתך אושרה ושובצת בשיעור! 🧘‍♀️');
+            } catch (err) {
+                showToast('שגיאה באישור: ' + err.message, 'error');
+            }
+        }
+
+        async function declineWaitlistOffer(regId, sessionId) {
+            try {
+                await sb.from('class_registrations').update({ status: 'cancelled', waitlist_position: null, offer_expires_at: null }).eq('id', regId);
+                const sess = state.instances.find(i => i.id === sessionId);
+                const { waitlist } = getSessionRegs(sessionId);
+                const remaining = waitlist.filter(r => r.id !== regId);
+                if (sess && remaining.length > 0) {
+                    await promoteNextWaitlist(sess, remaining[0]);
+                }
+                await loadAllData();
+                closeModal('studentClassModal');
+                showToast('המקום הועבר לבא/ה בתור ברשימת ההמתנה');
+            } catch (err) {
+                showToast('שגיאה בוויתור: ' + err.message, 'error');
+            }
+        }
+
+        // =========================================================================
+        // 8. כניסת ניהול (PIN) וניהול שיעורים, נוכחות, ניסיון ואירועים
+        // =========================================================================
+        function handleAdminToggle() {
+            if (ui.mode === 'admin') {
+                ui.mode = 'student';
+                document.getElementById('btnAdminToggleText').textContent = 'כניסת ניהול (סילבי)';
+                document.getElementById('adminNav').classList.add('hidden');
+                document.getElementById('adminCalendarActions').classList.add('hidden');
+                ['sectionStudents', 'sectionTransfers', 'sectionSettings'].forEach(id => document.getElementById(id).classList.add('hidden'));
+                document.getElementById('sectionCalendar').classList.remove('hidden');
+                renderAll();
+            } else {
+                document.getElementById('pinInput').value = '';
+                document.getElementById('pinModal').classList.remove('hidden');
+            }
+        }
+
+        function submitAdminPin() {
+            const val = document.getElementById('pinInput').value.trim();
+            if (val === String(state.settings.admin_pin || '1234')) {
+                closeModal('pinModal');
+                ui.mode = 'admin';
+                document.getElementById('btnAdminToggleText').textContent = 'יציאה לתלמידים';
+                document.getElementById('adminNav').classList.remove('hidden');
+                document.getElementById('adminCalendarActions').classList.remove('hidden');
+                switchAdminTab('calendar');
+            } else {
+                showToast('קוד PIN שגוי', 'error');
+            }
+        }
+
+        function switchAdminTab(tab) {
+            ui.adminTab = tab;
+            const map = { calendar: 'tabCalendar', students: 'tabStudents', transfers: 'tabTransfers', settings: 'tabSettings' };
+            Object.keys(map).forEach(k => {
+                document.getElementById(map[k]).className = k === tab
+                    ? 'py-2.5 px-1 rounded-xl text-[11px] sm:text-xs font-bold transition bg-sage-600 text-white'
+                    : 'py-2.5 px-1 rounded-xl text-[11px] sm:text-xs font-bold transition text-slate-600 hover:bg-cream';
+            });
+            document.getElementById('sectionCalendar').classList.toggle('hidden', tab !== 'calendar');
+            document.getElementById('sectionStudents').classList.toggle('hidden', tab !== 'students');
+            document.getElementById('sectionTransfers').classList.toggle('hidden', tab !== 'transfers');
+            document.getElementById('sectionSettings').classList.toggle('hidden', tab !== 'settings');
+            renderAll();
+        }
+
+        function openAdminClassModal(sessionId) {
+            const sess = getSessionsForDate(ui.selectedDate).find(s => s.id === sessionId);
+            if (!sess) return;
+
+            document.getElementById('adModalSub').textContent = `${formatDisplayDate(sess.class_date)} • ${sess.start_time}–${sess.end_time}`;
+            document.getElementById('adModalTitle').textContent = sess.title;
+            const { registered, pending, waitlist } = getSessionRegs(sess.id);
+
+            const trialHtml = ui.showTrialForm ? `
+                <div class="bg-sage-50 border border-sage-200 rounded-2xl p-3 space-y-2">
+                    <div class="flex justify-between items-center text-xs font-extrabold text-sage-700">
+                        <span>🌟 תלמיד ניסיון / חד-פעמי (65 ₪)</span>
+                        <button onclick="ui.showTrialForm=false; openAdminClassModal('${sess.id}')" class="text-slate-400">✕</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" id="trName" placeholder="שם מלא" class="border border-sand rounded-xl p-2 text-xs bg-white">
+                        <input type="tel" id="trPhone" placeholder="טלפון" class="border border-sand rounded-xl p-2 text-xs bg-white">
+                    </div>
+                    <button onclick="addTrialStudent('${sess.id}')" class="w-full bg-sage-600 text-white font-bold text-xs py-2 rounded-xl">שבץ לשיעור ושמור</button>
+                </div>
+            ` : '';
+
+            const regRows = registered.map(r => {
+                const st = state.students.find(s => s.id === r.student_id);
+                if (!st) return '';
+                return `
+                    <div class="bg-cream border ${r.is_exception ? 'border-terracotta-500' : 'border-sand'} rounded-xl p-2.5 flex items-center justify-between gap-2">
+                        <label class="flex items-center gap-2.5 cursor-pointer flex-1">
+                            <input type="checkbox" class="att-check w-4 h-4 accent-sage-600" data-reg-id="${r.id}" ${r.attended ? 'checked' : ''}>
+                            <div>
+                                <div class="text-xs font-bold text-charcoal">${st.full_name} ${r.is_exception ? `<span class="text-[10px] bg-terracotta-100 text-terracotta-600 px-1.5 rounded">⚠️ חריגה</span>` : ''}</div>
+                                <div class="text-[10px] text-slate-500">${st.phone}</div>
+                            </div>
+                        </label>
+                        <button onclick="adminRemoveReg('${r.id}', '${sess.id}')" class="text-[11px] text-red-600 font-bold px-2 py-1">הסר</button>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('adModalBody').innerHTML = `
+                <div class="bg-cream border border-sand rounded-2xl p-3 flex items-center justify-between">
+                    <span class="text-xs font-bold">מכסת משתתפים: ${sess.max_capacity}</span>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="adminChangeCapacity('${sess.id}', -1)" class="w-7 h-7 rounded-lg bg-white border border-sand font-bold">-</button>
+                        <button onclick="adminChangeCapacity('${sess.id}', 1)" class="w-7 h-7 rounded-lg bg-sage-600 text-white font-bold">+</button>
+                    </div>
+                </div>
+
+                <div class="flex gap-1.5">
+                    <button onclick="ui.showTrialForm=!ui.showTrialForm; openAdminClassModal('${sess.id}')" class="flex-1 bg-charcoal text-white font-bold text-xs py-2.5 rounded-xl">+ תלמיד ניסיון / חדש (65 ₪)</button>
+                    <button onclick="adminToggleCancelClass('${sess.id}')" class="flex-1 ${sess.is_cancelled ? 'bg-sage-100 text-sage-700' : 'bg-red-50 text-red-700 border border-red-200'} font-bold text-xs py-2.5 rounded-xl">
+                        ${sess.is_cancelled ? '✓ החזר לפעילות' : '🚫 בטל שיעור'}
+                    </button>
+                </div>
+                ${trialHtml}
+
+                ${waitlist.length > 0 || pending.length > 0 ? `
+                    <div class="bg-terracotta-50 border border-terracotta-200 rounded-2xl p-3 space-y-1.5">
+                        <div class="text-xs font-extrabold text-terracotta-600">⏳ רשימת המתנה (${waitlist.length + pending.length})</div>
+                        ${[...pending, ...waitlist].map((r, i) => {
+                            const st = state.students.find(s => s.id === r.student_id);
+                            return `<div class="text-xs flex justify-between bg-white p-2 rounded-xl border border-terracotta-100"><span>${i + 1}. ${st ? st.full_name : ''} ${r.status === 'pending_confirm' ? '(ממתין לאישור)' : ''}</span></div>`;
+                        }).join('')}
+                    </div>
+                ` : ''}
+
+                <div class="space-y-2">
+                    <div class="text-xs font-bold text-slate-700">נוכחות בפועל (${registered.length}/${sess.max_capacity}):</div>
+                    <div class="space-y-1.5 max-h-56 overflow-y-auto">${regRows || '<div class="text-xs text-slate-400">אין רשומים</div>'}</div>
+                    ${registered.length > 0 ? `<button onclick="saveAttendance('${sess.id}')" class="w-full bg-sage-600 hover:bg-sage-700 text-white font-extrabold py-3 rounded-xl shadow text-xs">💾 שמור נוכחות בפועל</button>` : ''}
+                </div>
+            `;
+            document.getElementById('adminClassModal').classList.remove('hidden');
+        }
+
+        async function saveAttendance(sessionId) {
+            const sess = getSessionsForDate(ui.selectedDate).find(s => s.id === sessionId);
+            if (!sess) return;
+            try {
+                await ensureClassInstance({ ...sess, attendance_taken: true });
+                const checks = Array.from(document.querySelectorAll('.att-check'));
+                await Promise.all(checks.map(ch =>
+                    sb.from('class_registrations').update({ attended: ch.checked }).eq('id', ch.dataset.regId)
+                ));
+                await loadAllData();
+                closeModal('adminClassModal');
+                showToast('הנוכחות נשמרה בהצלחה ✓');
+            } catch (err) {
+                showToast('שגיאה בשמירת נוכחות: ' + err.message, 'error');
+            }
+        }
+
+        async function adminChangeCapacity(sessionId, delta) {
+            const sess = getSessionsForDate(ui.selectedDate).find(s => s.id === sessionId);
+            if (!sess || sess.max_capacity + delta < 1) return;
+            try {
+                await ensureClassInstance({ ...sess, max_capacity: sess.max_capacity + delta });
+                await loadAllData();
+                openAdminClassModal(sessionId);
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+
+        async function adminToggleCancelClass(sessionId) {
+            const sess = getSessionsForDate(ui.selectedDate).find(s => s.id === sessionId);
+            if (!sess) return;
+            try {
+                await ensureClassInstance({ ...sess, is_cancelled: !sess.is_cancelled, cancel_reason: !sess.is_cancelled ? 'בוטל ע״י סילבי' : null });
+                await loadAllData();
+                openAdminClassModal(sessionId);
+                showToast(sess.is_cancelled ? 'השיעור הוחזר לפעילות' : 'השיעור סומן כמבוטל');
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+
+        async function adminRemoveReg(regId, sessionId) {
+            try {
+                await sb.from('class_registrations').update({ status: 'cancelled' }).eq('id', regId);
+                await loadAllData();
+                openAdminClassModal(sessionId);
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+
+        async function addTrialStudent(sessionId) {
+            const name = document.getElementById('trName').value.trim();
+            const phone = document.getElementById('trPhone').value.trim();
+            if (!name || !phone) return showToast('נא למלא שם וטלפון', 'warning');
+            const sess = getSessionsForDate(ui.selectedDate).find(s => s.id === sessionId);
+            try {
+                await ensureClassInstance(sess);
+                const { data: st, error: stErr } = await sb.from('students').insert({
+                    full_name: name,
+                    phone,
+                    plan_type: 'single',
+                    payment_method: 'cash',
+                    is_paid_current_month: false
+                }).select().single();
+                if (stErr) throw stErr;
+
+                await sb.from('class_registrations').insert({
+                    class_instance_id: sess.id,
+                    student_id: st.id,
+                    status: 'registered'
+                });
+                ui.showTrialForm = false;
+                await loadAllData();
+                openAdminClassModal(sessionId);
+                showToast(`${name} נוסף/ה לשיעור הניסיון!`);
+            } catch (err) {
+                showToast('שגיאה: ' + err.message, 'error');
+            }
+        }
+
+        // הוספת שיעור מחוץ למערכת ואירוע בטווח
+        function openOneOffClassModal() {
+            document.getElementById('ooDate').value = ui.selectedDate;
+            document.getElementById('ooCap').value = state.settings.max_capacity || 13;
+            document.getElementById('oneOffClassModal').classList.remove('hidden');
+        }
+
+        async function saveOneOffClass() {
+            const date = document.getElementById('ooDate').value;
+            const start = document.getElementById('ooStart').value;
+            const end = document.getElementById('ooEnd').value;
+            const title = document.getElementById('ooTitle').value.trim() || 'שיעור מיוחד';
+            const cap = parseInt(document.getElementById('ooCap').value, 10) || 13;
+            const isPrivate = document.getElementById('ooPrivate').checked;
+            if (!date) return;
+
+            try {
+                const { error } = await sb.from('class_instances').insert({
+                    id: `${date}_oneoff_${Date.now()}`,
+                    class_date: date,
+                    start_time: start,
+                    end_time: end,
+                    title,
+                    is_private: isPrivate,
+                    is_one_off: true,
+                    max_capacity: cap
+                });
+                if (error) throw error;
+                closeModal('oneOffClassModal');
+                ui.selectedDate = date;
+                await loadAllData();
+                showToast('השיעור המיוחד נוסף ללוח!');
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+
+        function openEventRangeModal() {
+            document.getElementById('evStart').value = ui.selectedDate;
+            document.getElementById('evEnd').value = ui.selectedDate;
+            document.getElementById('eventRangeModal').classList.remove('hidden');
+        }
+
+        async function saveEventRange() {
+            const start_date = document.getElementById('evStart').value;
+            const end_date = document.getElementById('evEnd').value || start_date;
+            const title = document.getElementById('evTitle').value.trim();
+            const event_type = document.getElementById('evType').value;
+            const cancel_classes = document.getElementById('evCancelClasses').checked;
+            if (!start_date || !title) return showToast('נא למלא תאריך וכותרת', 'warning');
+
+            try {
+                const { error } = await sb.from('studio_events').insert({ title, start_date, end_date, event_type, cancel_classes });
+                if (error) throw error;
+                closeModal('eventRangeModal');
+                await loadAllData();
+                showToast('האירוע נשמר בלוח השנה');
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+
+        async function deleteEvent(id) {
+            try {
+                await sb.from('studio_events').delete().eq('id', id);
+                await loadAllData();
+                showToast('האירוע הוסר');
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+
+        // =========================================================================
+        // 9. טאב תלמידים ותשלומים
+        // =========================================================================
+        function setStudentFilter(flt) {
+            ui.studentFilter = flt;
+            const map = { all: 'fltAll', unpaid: 'fltUnpaid', exceptions: 'fltExceptions', expired: 'fltExpired' };
+            Object.keys(map).forEach(k => {
+                document.getElementById(map[k]).className = k === flt
+                    ? 'px-3 py-1.5 rounded-full text-xs font-bold bg-charcoal text-white shrink-0'
+                    : 'px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-sand text-slate-700 shrink-0';
+            });
+            renderStudentsTab();
+        }
+
+        function renderStudentsTab() {
+            const todayStr = toLocalDateStr(new Date());
+            const exceptionStudentIds = new Set(state.registrations.filter(r => r.is_exception && r.status !== 'cancelled').map(r => r.student_id));
+
+            document.getElementById('statPaid').textContent = state.students.filter(s => s.is_paid_current_month).length;
+            document.getElementById('statUnpaid').textContent = state.students.filter(s => !s.is_paid_current_month).length;
+            document.getElementById('statExceptions').textContent = exceptionStudentIds.size;
+
+            const q = (document.getElementById('studentSearchInput')?.value || '').trim();
+            const list = state.students.filter(s => {
+                if (q && !s.full_name.includes(q) && !(s.phone || '').includes(q)) return false;
+                if (ui.studentFilter === 'unpaid') return !s.is_paid_current_month;
+                if (ui.studentFilter === 'exceptions') return exceptionStudentIds.has(s.id);
+                if (ui.studentFilter === 'expired') return s.plan_type === 'card' && ((s.card_remaining || 0) <= 0 || (s.card_expiry && s.card_expiry < todayStr));
+                return true;
+            });
+
+            const container = document.getElementById('studentsList');
+            if (list.length === 0) {
+                container.innerHTML = `<div class="bg-white border border-sand rounded-2xl p-6 text-center text-xs text-slate-500">לא נמצאו תלמידים</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(st => {
+                const isExc = exceptionStudentIds.has(st.id);
+                const planLabel = st.plan_type === 'biweekly' ? 'דו-שבועי' : st.plan_type === 'monthly' ? 'חודשי' : st.plan_type === 'card' ? 'כרטיסייה' : 'בודד';
+                const isCardExpired = st.plan_type === 'card' && st.card_expiry && st.card_expiry < todayStr;
+
+                return `
+                    <div class="bg-white rounded-2xl p-4 border ${isExc ? 'border-terracotta-500' : 'border-sand'} shadow-2xs space-y-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="font-extrabold text-sm text-charcoal flex items-center gap-1.5">
+                                    <span>${st.full_name}</span>
+                                    <span class="text-[10px] font-bold bg-sage-100 text-sage-700 px-2 py-0.5 rounded-full">${planLabel}</span>
+                                    ${isExc ? `<span class="text-[10px] font-bold bg-terracotta-100 text-terracotta-600 px-1.5 py-0.5 rounded-full">⚠️ חריגה</span>` : ''}
+                                </div>
+                                <div class="text-xs text-slate-500">${st.phone} • ${st.payment_method === 'sumit' ? 'SUMIT' : st.payment_method === 'transfer' ? 'העברה' : 'מזומן'}</div>
+                            </div>
+                            <button onclick="toggleStudentPaid('${st.id}', ${!st.is_paid_current_month})" class="text-[11px] font-bold px-2.5 py-1 rounded-lg border ${st.is_paid_current_month ? 'bg-sage-50 border-sage-200 text-sage-700' : 'bg-red-50 border-red-200 text-red-700'}">
+                                ${st.is_paid_current_month ? 'שולם ✓' : 'סמן כשולם'}
+                            </button>
+                        </div>
+
+                        ${st.plan_type === 'card' ? `
+                            <div class="bg-cream border border-sand rounded-xl p-2.5 flex items-center justify-between text-xs">
+                                <div>
+                                    <div>ניקובים: <strong>${st.card_remaining || 0}</strong></div>
+                                    <div class="${isCardExpired ? 'text-red-600 font-bold' : 'text-slate-600'}">תוקף: ${st.card_expiry || 'לא הוגדר'}</div>
+                                </div>
+                                <div class="flex gap-1">
+                                    <button onclick="extendCard('${st.id}', 14)" class="bg-white border border-sand px-2 py-1 rounded-lg text-[11px] font-bold">+שבועיים</button>
+                                    <button onclick="extendCard('${st.id}', 30)" class="bg-white border border-sand px-2 py-1 rounded-lg text-[11px] font-bold">+חודש</button>
+                                </div>
+                            </div>
+                        ` : `
+                            <div class="bg-cream border border-sand rounded-xl p-2.5 flex items-center justify-between text-xs">
+                                <span>יתרת שיעורי השלמה:</span>
+                                <div class="flex items-center gap-1.5">
+                                    <button onclick="adjustMakeup('${st.id}', ${(st.makeup_credits || 0) - 1})" class="w-6 h-6 rounded bg-white border border-sand font-bold">-</button>
+                                    <span class="font-extrabold w-5 text-center">${st.makeup_credits || 0}</span>
+                                    <button onclick="adjustMakeup('${st.id}', ${(st.makeup_credits || 0) + 1})" class="w-6 h-6 rounded bg-sage-100 text-sage-700 font-bold">+</button>
+                                </div>
+                            </div>
+                        `}
+
+                        <div class="flex justify-between items-center pt-1 text-[11px] font-bold">
+                            <button onclick="openStudentHistory('${st.id}')" class="text-sage-700 underline">📋 היסטוריית נוכחות</button>
+                            <button onclick="openStudentModal('${st.id}')" class="text-slate-500 underline">✏️ עריכת פרטים</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openStudentModal(studentId = null) {
+            const st = studentId ? state.students.find(s => s.id === studentId) : null;
+            document.getElementById('stEditModalTitle').textContent = st ? 'עריכת תלמיד/ה' : 'הוספת תלמיד/ה חדש/ה';
+            document.getElementById('stEditId').value = st ? st.id : '';
+            document.getElementById('stEditName').value = st ? st.full_name : '';
+            document.getElementById('stEditPhone').value = st ? st.phone : '';
+            document.getElementById('stEditPlan').value = st ? st.plan_type : 'monthly';
+            document.getElementById('stEditPayMethod').value = st ? (st.payment_method || 'sumit') : 'sumit';
+            document.getElementById('stEditPaid').value = st && st.is_paid_current_month ? 'true' : 'false';
+            document.getElementById('stEditCardRem').value = st ? (st.card_remaining || 10) : 10;
+            // ברירת מחדל לכרטיסייה: 15 שבועות (105 ימים) מהיום
+            document.getElementById('stEditCardExp').value = st && st.card_expiry ? st.card_expiry : addDaysStr(toLocalDateStr(new Date()), 105);
+
+            const opts = state.templates.map(t => `<option value="${t.id}">יום ${HEBREW_DAYS[t.day_of_week]} • ${t.start_time} (${t.title})</option>`).join('');
+            document.getElementById('stEditSlot1').innerHTML = opts;
+            document.getElementById('stEditSlot2').innerHTML = opts;
+            if (st && st.fixed_slots && st.fixed_slots[0]) document.getElementById('stEditSlot1').value = st.fixed_slots[0];
+            if (st && st.fixed_slots && st.fixed_slots[1]) document.getElementById('stEditSlot2').value = st.fixed_slots[1];
+
+            toggleStudentPlanFields();
+            document.getElementById('studentEditModal').classList.remove('hidden');
+        }
+
+        function toggleStudentPlanFields() {
+            const plan = document.getElementById('stEditPlan').value;
+            document.getElementById('stFixedSlotsContainer').classList.toggle('hidden', plan !== 'monthly' && plan !== 'biweekly');
+            document.getElementById('stSlot2Wrap').classList.toggle('hidden', plan !== 'biweekly');
+            document.getElementById('stCardFieldsWrap').classList.toggle('hidden', plan !== 'card');
+        }
+
+        async function saveStudentForm() {
+            const id = document.getElementById('stEditId').value;
+            const full_name = document.getElementById('stEditName').value.trim();
+            const phone = document.getElementById('stEditPhone').value.trim();
+            const plan_type = document.getElementById('stEditPlan').value;
+            if (!full_name || !phone) return showToast('נא להזין שם וטלפון', 'warning');
+
+            const fixed_slots = plan_type === 'biweekly'
+                ? Array.from(new Set([document.getElementById('stEditSlot1').value, document.getElementById('stEditSlot2').value]))
+                : plan_type === 'monthly' ? [document.getElementById('stEditSlot1').value] : [];
+
+            const payload = {
+                full_name,
+                phone,
+                plan_type,
+                fixed_slots,
+                card_remaining: plan_type === 'card' ? parseInt(document.getElementById('stEditCardRem').value, 10) || 0 : 0,
+                card_expiry: plan_type === 'card' ? document.getElementById('stEditCardExp').value : null,
+                payment_method: document.getElementById('stEditPayMethod').value,
+                is_paid_current_month: document.getElementById('stEditPaid').value === 'true'
+            };
+
+            try {
+                const { error } = id
+                    ? await sb.from('students').update(payload).eq('id', id)
+                    : await sb.from('students').insert(payload);
+                if (error) throw error;
+                closeModal('studentEditModal');
+                await loadAllData();
+                showToast('פרטי התלמיד/ה נשמרו בענן');
+            } catch (err) { showToast('שגיאה בשמירה: ' + err.message, 'error'); }
+        }
+
+        async function toggleStudentPaid(id, val) {
+            try {
+                await sb.from('students').update({ is_paid_current_month: val }).eq('id', id);
+                await loadAllData();
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+
+        async function adjustMakeup(id, val) {
+            if (val < 0) return;
+            try {
+                await sb.from('students').update({ makeup_credits: val }).eq('id', id);
+                await loadAllData();
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+
+        async function extendCard(id, days) {
+            const st = state.students.find(s => s.id === id);
+            if (!st) return;
+            const base = st.card_expiry && st.card_expiry > toLocalDateStr(new Date()) ? st.card_expiry : toLocalDateStr(new Date());
+            try {
+                await sb.from('students').update({ card_expiry: addDaysStr(base, days) }).eq('id', id);
+                await loadAllData();
+                showToast('תוקף הכרטיסייה הוארך בהצלחה');
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+
+        function openStudentHistory(studentId) {
+            const st = state.students.find(s => s.id === studentId);
+            const regs = state.registrations.filter(r => r.student_id === studentId && r.attended);
+            document.getElementById('stHistTitle').textContent = `היסטוריית נוכחות: ${st ? st.full_name : ''}`;
+            document.getElementById('stHistBody').innerHTML = regs.length === 0
+                ? `<div class="text-xs text-slate-500 text-center py-4">עדיין לא נרשמה נוכחות בפועל.</div>`
+                : regs.map(r => {
+                    const inst = state.instances.find(i => i.id === r.class_instance_id);
+                    return `<div class="bg-cream border border-sand rounded-xl p-3 text-xs flex justify-between"><span>${inst ? `${formatDisplayDate(inst.class_date)} • ${inst.start_time}` : r.class_instance_id}</span><span class="text-emerald-700 font-bold">✓ השתתף/ה</span></div>`;
+                }).join('');
+            document.getElementById('studentHistoryModal').classList.remove('hidden');
+        }
+
+        // =========================================================================
+        // 10. טאב העברות בנקאיות ולוגים + טאב הגדרות
+        // =========================================================================
+        function renderTransfersTab() {
+            const tList = document.getElementById('pendingTransfersList');
+            if (state.pendingTransfers.length === 0) {
+                tList.innerHTML = `<div class="text-xs text-slate-500 bg-cream p-3 rounded-xl text-center">אין העברות בנקאיות ממתינות לשיוך.</div>`;
+            } else {
+                tList.innerHTML = state.pendingTransfers.map(t => `
+                    <div class="bg-cream border border-sand rounded-2xl p-3 space-y-2 text-xs">
+                        <div class="flex justify-between font-bold"><span>${t.sender_name}</span><span class="text-sage-700">${t.amount} ₪</span></div>
+                        <div class="flex gap-1.5">
+                            <select id="trSel_${t.id}" class="flex-1 border border-sand rounded-xl p-1.5 bg-white">
+                                ${state.students.map(s => `<option value="${s.id}">${s.full_name}</option>`).join('')}
+                            </select>
+                            <button onclick="matchTransfer('${t.id}', '${t.sender_name}')" class="bg-sage-600 text-white font-bold px-3 rounded-xl">שייך</button>
+                            <button onclick="ignoreTransfer('${t.id}', '${t.sender_name}')" class="bg-red-50 text-red-700 border border-red-200 font-bold px-2.5 rounded-xl">התעלם</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            const lList = document.getElementById('activityLogsList');
+            lList.innerHTML = state.logs.length === 0
+                ? `<div class="text-xs text-slate-400 text-center py-3">אין פעילות מתועדת עדיין.</div>`
+                : state.logs.map(l => `
+                    <div class="bg-cream border border-sand rounded-xl p-2.5 text-xs space-y-0.5">
+                        <div class="flex justify-between text-[10px] text-slate-400 font-bold">
+                            <span>${l.log_type}</span>
+                            <span>${new Date(l.created_at).toLocaleString('he-IL')}</span>
+                        </div>
+                        <div class="text-charcoal font-medium">${l.message}</div>
+                    </div>
+                `).join('');
+        }
+
+        async function matchTransfer(transferId, senderName) {
+            const studentId = document.getElementById('trSel_' + transferId).value;
+            try {
+                await sb.from('pending_transfers').update({ status: 'matched' }).eq('id', transferId);
+                await sb.from('students').update({ is_paid_current_month: true, payment_method: 'transfer' }).eq('id', studentId);
+                await sb.from('bank_transfer_aliases').upsert({ sender_name: senderName, student_id: studentId, is_ignored: false }, { onConflict: 'sender_name' });
+                await loadAllData();
+                showToast('ההעברה שויכה ונשמר זיכרון לעתיד!');
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+
+        async function ignoreTransfer(transferId, senderName) {
+            try {
+                await sb.from('pending_transfers').update({ status: 'ignored' }).eq('id', transferId);
+                await sb.from('bank_transfer_aliases').upsert({ sender_name: senderName, student_id: null, is_ignored: true }, { onConflict: 'sender_name' });
+                await loadAllData();
+                showToast('ההעברה סומנה כפרטית והוסרה');
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+
+        function renderSettingsTab() {
+            const s = state.settings;
+            document.getElementById('setAdminPin').value = s.admin_pin || '1234';
+            document.getElementById('setMaxCap').value = s.max_capacity || 13;
+            document.getElementById('setSilviPhone').value = s.silvi_phone || '';
+            document.getElementById('setLateCancelEnforce').checked = Boolean(s.late_cancel_enforce);
+            document.getElementById('setSumitCompanyId').value = s.sumit_company_id || '';
+            document.getElementById('setSumitApiKey').value = s.sumit_api_key || '';
+            document.getElementById('setGreenInstance').value = s.green_api_instance || '';
+            document.getElementById('setGreenToken').value = s.green_api_token || '';
+        }
+
+        async function saveSettings() {
+            try {
+                const payload = {
+                    admin_pin: document.getElementById('setAdminPin').value.trim() || '1234',
+                    max_capacity: parseInt(document.getElementById('setMaxCap').value, 10) || 13,
+                    silvi_phone: document.getElementById('setSilviPhone').value.trim(),
+                    late_cancel_enforce: document.getElementById('setLateCancelEnforce').checked,
+                    sumit_company_id: document.getElementById('setSumitCompanyId').value.trim(),
+                    sumit_api_key: document.getElementById('setSumitApiKey').value.trim(),
+                    green_api_instance: document.getElementById('setGreenInstance').value.trim(),
+                    green_api_token: document.getElementById('setGreenToken').value.trim()
+                };
+                const { error } = await sb.from('studio_settings').update(payload).eq('id', 1);
+                if (error) throw error;
+                await loadAllData();
+                showToast('ההגדרות נשמרו בהצלחה בענן!');
+            } catch (err) { showToast('שגיאה בשמירת הגדרות: ' + err.message, 'error'); }
+        }
+
+        // אתחול האפליקציה בטעינת הדף
+        window.onload = async function() {
+            await loadAllData();
+            fetchHebcal(ui.viewYear, ui.viewMonth + 1);
+        };
+    </script>
+</body>
+</html>
