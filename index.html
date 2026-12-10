@@ -1480,13 +1480,33 @@
             }
         }
 
-        async function adminChangeCapacity(sessionId, delta) {
+       async function adminChangeCapacity(sessionId, delta) {
             const sess = getSessionsForDate(ui.selectedDate).find(s => s.id === sessionId);
             if (!sess || sess.max_capacity + delta < 1) return;
+            const newCap = sess.max_capacity + delta;
             try {
-                await ensureClassInstance({ ...sess, max_capacity: sess.max_capacity + delta });
+                await ensureClassInstance({ ...sess, max_capacity: newCap });
+
+                let promotedNames = [];
+                if (delta > 0) {
+                    const { registered, pending, waitlist } = getSessionRegs(sess.id);
+                    const freeSpots = newCap - (registered.length + pending.length);
+                    if (freeSpots > 0 && waitlist.length > 0) {
+                        const toPromote = waitlist.slice(0, freeSpots);
+                        for (const nextReg of toPromote) {
+                            await promoteNextWaitlist(sess, nextReg);
+                            const st = state.students.find(s => s.id === nextReg.student_id);
+                            if (st) promotedNames.push(st.full_name);
+                        }
+                    }
+                }
+
                 await loadAllData();
                 openAdminClassModal(sessionId);
+
+                if (promotedNames.length > 0) {
+                    showToast(`המכסה עודכנה ל-${newCap}. נשלחה הצעת שריון ל: ${promotedNames.join(', ')}`);
+                }
             } catch (err) { showToast(err.message, 'error'); }
         }
 
