@@ -1905,7 +1905,81 @@
                 showToast('ההגדרות נשמרו בהצלחה בענן!');
             } catch (err) { showToast('שגיאה בשמירת הגדרות: ' + err.message, 'error'); }
         }
+async function syncSumitPayments(days = 60) {
+            const btn = document.getElementById('btnSyncSumit');
+            const origHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span>⏳</span><span>מסנכרן תשלומים מול SUMIT...</span>';
+            }
 
+            try {
+                const res = await fetch('/api/sumit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ days })
+                });
+                const data = await res.json();
+                if (!data.ok) throw new Error(data.error || 'שגיאה בסנכרון מול SUMIT');
+
+                const norm = s => (s || '').trim().replace(/\s+/g, ' ').toLowerCase();
+                const studentByName = new Map();
+                state.students.forEach(st => studentByName.set(norm(st.full_name), st));
+
+                const toMarkPaid = new Map();
+                const alreadyPaid = new Set();
+                const unmatched = new Set();
+
+                (data.payments || []).forEach(p => {
+                    const key = norm(p.customerName);
+                    if (!key) return;
+                    const st = studentByName.get(key);
+                    if (st) {
+                        if (st.is_paid_current_month) {
+                            alreadyPaid.add(st.full_name);
+                        } else {
+                            toMarkPaid.set(st.id, st.full_name);
+                        }
+                    } else {
+                        unmatched.add(p.customerName);
+                    }
+                });
+
+                const idsToUpdate = Array.from(toMarkPaid.keys());
+                if (idsToUpdate.length > 0) {
+                    const { error } = await sb
+                        .from('students')
+                        .update({ is_paid_current_month: true, payment_method: 'sumit' })
+                        .in('id', idsToUpdate);
+                    if (error) throw error;
+                }
+
+                await logActivity(
+                    'sumit_sync',
+                    `סנכרון SUMIT (${data.fromDate} עד ${data.toDate}): נמצאו ${data.totalPayments} תשלומים, עודכנו ${idsToUpdate.length} תלמידים כשולמו.`
+                );
+
+                await loadAllData();
+
+                const lines = [
+                    `טווח בדיקה: ${data.fromDate} עד ${data.toDate}`,
+                    `סה״כ מסמכי תשלום שנמצאו: ${data.totalPayments}`,
+                    `עודכנו עכשיו ל״שולם ✓״: ${idsToUpdate.length}`,
+                    `כבר היו מסומנים כשולמו: ${alreadyPaid.size}`
+                ];
+                if (unmatched.size > 0) {
+                    lines.push(`\nשמות מ-SUMIT שלא נמצאה להם התאמה מדויקת (${unmatched.size}):\n${Array.from(unmatched).slice(0, 12).join(', ')}`);
+                }
+                showNoticeModal('💳', 'סנכרון SUMIT הושלם!', lines.join('\n'));
+            } catch (err) {
+                showToast('שגיאה בסנכרון SUMIT: ' + err.message, 'error');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = origHtml;
+                }
+            }
+        }
         // אתחול האפליקציה בטעינת הדף
         window.onload = async function() {
             await loadAllData();
